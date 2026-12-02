@@ -1,14 +1,31 @@
 # Legacy Test Writer
 
-**A 48-hour prototype:** an agent that reads the phonetic-encoding package of Apache Commons
-Codec 1.3 (2004) and writes characterization tests that pin what the code does today. Coverage is
-measured against the maintainers' own JUnit 3 suite. The same tests are compiled against the 1.5
-sources to see what a later release quietly changed.
+Read a dusty Java package. Observe what it actually does. Emit characterization tests that pin
+today's behavior — and fail when a later release hides a public constant.
 
-> Built to answer the question a maintainer asks before trusting generated tests:
-> *"Did it freeze an accident, and would I notice if the next release broke a caller?"*
-> The answer here is: observe twice, emit only what repeated, never pin an exception message,
-> and fail the suite when the next release hides a public constant.
+The target is Apache Commons Codec **1.3** (2004), phonetic encoding (`Soundex`, `Metaphone`,
+and friends). Coverage is compared to the maintainers' own JUnit 3 suite. The same tests are
+compiled against **1.5** so API hide is visible.
+
+| | |
+|---|---|
+| **Who it is for** | A maintainer who does not want generated tests that freeze accident-messages |
+| **Proof** | 1,020 tests, **0** failures on 1.3, **84%** line coverage vs **92%** for the hand-written suite, **20** compile errors on 1.5 (`US_ENGLISH_MAPPING` became private). CI gates [`evals/gate.json`](evals/gate.json). |
+| **Run it** | JDK 17+ and Maven, then `uv sync --extra dev && uv run pytest && uv run ltw all` |
+| **Watch** | [Coverage](docs/img/coverage.svg) · [report](docs/img/report.png) |
+
+### What this is, and what it is not
+
+**This repo is** a probe that runs each call **twice**, emits only what repeated, and never
+asserts exception *messages*. No LLM is required. If `ANTHROPIC_API_KEY` is set, `--llm` may
+propose extra inputs; the probe still runs them on the real class, so a hallucinated expected
+value cannot reach the suite.
+
+**This repo is not** a general "AI writes your tests" product. It covers one package on purpose.
+Generated tests live in `legacy/src/test/java` — do not hand-edit them.
+
+Same portfolio: [contract-compliance-reviewer](https://github.com/sssanjithrajesh/contract-compliance-reviewer) ·
+[support-ops-agent](https://github.com/sssanjithrajesh/support-ops-agent)
 
 ![Coverage](docs/img/coverage.svg)
 
@@ -88,3 +105,10 @@ uv run ltw-eval --gate
 
 Vendored sources and the maintainers' suite are Apache-2.0; see [ATTRIBUTION.md](ATTRIBUTION.md).
 The tool itself is MIT.
+
+## Portfolio
+
+[contract-compliance-reviewer](https://github.com/sssanjithrajesh/contract-compliance-reviewer) ·
+[support-ops-agent](https://github.com/sssanjithrajesh/support-ops-agent) ·
+[enterprise-mcp-hub](https://github.com/sssanjithrajesh/enterprise-mcp-hub) ·
+[shared-eval-and-deploy](https://github.com/sssanjithrajesh/shared-eval-and-deploy)
